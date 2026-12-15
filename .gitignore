@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+.env
+venv/
+node_modules/
+git add .
+git commit -m "Initial project structure"
+git push
