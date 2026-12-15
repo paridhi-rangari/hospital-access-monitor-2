@@ -224,7 +224,6 @@ __marimo__/
 .env
 venv/
 node_modules/
-git add .
-git commit -m "Initial project structure"
-git push
+
+
 
