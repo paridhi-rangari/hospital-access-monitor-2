@@ -226,5 +226,5 @@ venv/
 node_modules/
 .vscode/
 ml/data/
-
+*.pdf
 
