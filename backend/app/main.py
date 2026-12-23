@@ -1,7 +1,9 @@
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.security import OAuth2PasswordRequestForm
 
+from backend.app.audit import write_access_log
 from backend.app.database import query
+from backend.app.hashing import GENESIS, compute_hash
 from backend.app.security import (
     create_token,
     get_current_user,
@@ -9,7 +11,7 @@ from backend.app.security import (
     verify_password,
 )
 
-app = FastAPI(title="Hospital Access Monitor API", version="0.2.0")
+app = FastAPI(title="Hospital Access Monitor API", version="0.3.0")
 
 RECORD_ROLES = ("doctor", "nurse", "receptionist", "admin")
 AUDIT_ROLES = ("security_officer",)
@@ -76,7 +78,12 @@ def list_logs(
 
 
 @app.get("/patients/{patient_id}")
-def get_patient(patient_id: int, user=Depends(require_roles(*RECORD_ROLES))):
+def get_patient(
+    patient_id: int,
+    request: Request,
+    emergency: bool = False,
+    user=Depends(require_roles(*RECORD_ROLES)),
+):
     row = query(
         "SELECT patient_id, full_name, department, is_vip FROM patients WHERE patient_id = %s",
         (patient_id,),
@@ -84,4 +91,32 @@ def get_patient(patient_id: int, user=Depends(require_roles(*RECORD_ROLES))):
     )
     if row is None:
         raise HTTPException(status_code=404, detail="Patient not found")
-    return row
+
+    # Log first, then show the record: nothing is read without leaving a trace
+    ip = request.client.host if request.client else "unknown"
+    audit = write_access_log(user["staff_id"], patient_id, "view", ip, emergency)
+    return {**row, "audit_log_id": audit["log_id"]}
+
+
+@app.get("/integrity/verify")
+def verify_chain(user=Depends(require_roles(*AUDIT_ROLES))):
+    """Recompute every fingerprint and report the first row that doesn't match."""
+    rows = query(
+        """
+        SELECT log_id, staff_id, patient_id, action,
+               accessed_at AT TIME ZONE 'UTC' AS accessed_utc,
+               ip_address, is_emergency, prev_hash, log_hash
+        FROM access_logs
+        ORDER BY log_id
+        """
+    )
+    prev = GENESIS
+    for checked, r in enumerate(rows):
+        stamp = r["accessed_utc"].strftime("%Y-%m-%d %H:%M:%S")
+        expected = compute_hash(prev, r["log_id"], r["staff_id"], r["patient_id"],
+                                r["action"], stamp, r["ip_address"], r["is_emergency"])
+        if r["prev_hash"] != prev or r["log_hash"] != expected:
+            return {"valid": False, "checked": checked,
+                    "first_broken_log_id": r["log_id"]}
+        prev = r["log_hash"]
+    return {"valid": True, "checked": len(rows), "first_broken_log_id": None}
