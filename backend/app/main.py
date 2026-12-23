@@ -1,20 +1,18 @@
-from fastapi import FastAPI, HTTPException, Query
-from psycopg2.extras import RealDictCursor
+from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi.security import OAuth2PasswordRequestForm
 
-from backend.db.db_connection import get_conn
+from backend.app.database import query
+from backend.app.security import (
+    create_token,
+    get_current_user,
+    require_roles,
+    verify_password,
+)
 
-app = FastAPI(title="Hospital Access Monitor API", version="0.1.0")
+app = FastAPI(title="Hospital Access Monitor API", version="0.2.0")
 
-
-def query(sql, params=None, one=False):
-    """Run a SELECT and return the rows as dictionaries."""
-    conn = get_conn()
-    try:
-        with conn.cursor(cursor_factory=RealDictCursor) as cur:
-            cur.execute(sql, params)
-            return cur.fetchone() if one else cur.fetchall()
-    finally:
-        conn.close()
+RECORD_ROLES = ("doctor", "nurse", "receptionist", "admin")
+AUDIT_ROLES = ("security_officer",)
 
 
 @app.get("/health")
@@ -23,8 +21,29 @@ def health():
     return {"status": "ok", "database_time": row["server_time"]}
 
 
+@app.post("/login")
+def login(form: OAuth2PasswordRequestForm = Depends()):
+    user = query(
+        "SELECT staff_id, role, password_hash FROM staff WHERE username = %s",
+        (form.username,),
+        one=True,
+    )
+    if not user or not user["password_hash"] or not verify_password(form.password, user["password_hash"]):
+        raise HTTPException(status_code=401, detail="Incorrect username or password")
+    return {
+        "access_token": create_token(user["staff_id"], user["role"]),
+        "token_type": "bearer",
+        "role": user["role"],
+    }
+
+
+@app.get("/me")
+def me(user=Depends(get_current_user)):
+    return user
+
+
 @app.get("/stats")
-def stats():
+def stats(user=Depends(require_roles(*AUDIT_ROLES))):
     return query(
         """
         SELECT (SELECT COUNT(*) FROM staff)       AS staff,
@@ -37,7 +56,11 @@ def stats():
 
 
 @app.get("/logs")
-def list_logs(limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=0)):
+def list_logs(
+    limit: int = Query(20, ge=1, le=100),
+    offset: int = Query(0, ge=0),
+    user=Depends(require_roles(*AUDIT_ROLES)),
+):
     return query(
         """
         SELECT l.log_id, s.full_name AS staff, s.role, p.full_name AS patient,
@@ -53,7 +76,7 @@ def list_logs(limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=0)
 
 
 @app.get("/patients/{patient_id}")
-def get_patient(patient_id: int):
+def get_patient(patient_id: int, user=Depends(require_roles(*RECORD_ROLES))):
     row = query(
         "SELECT patient_id, full_name, department, is_vip FROM patients WHERE patient_id = %s",
         (patient_id,),

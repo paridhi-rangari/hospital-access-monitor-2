@@ -1,0 +1,3 @@
+ALTER TABLE staff ADD COLUMN IF NOT EXISTS username TEXT;
+ALTER TABLE staff ADD COLUMN IF NOT EXISTS password_hash TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_staff_username ON staff (username);
