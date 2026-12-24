@@ -1,6 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Access Monitor</title>
 <style>
+/* premium layer */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
 :root{--bg:#fff5f9;--card:#fff;--line:#fbd0e1;--tx:#4a1d35;--mu:#9c5b7a;--ac:#db2777;--ac2:#f472b6;--on:#fff;--shadow:0 10px 30px #db277718}
 .light{--bg:#24111c;--card:#341a2a;--line:#5c2e48;--tx:#ffeef6;--mu:#d9a3bd;--ac:#f472b6;--ac2:#fbcfe8;--on:#3b0a22;--shadow:0 10px 30px #0005}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -25,15 +28,34 @@ table{width:100%;border-collapse:collapse}td,th{padding:12px 10px;border-bottom:
 th{color:var(--mu);font-size:13px;font-weight:600}tbody tr:hover td{background:#f472b614}td button{padding:6px 10px;font-size:13px;margin:0 4px 4px 0}
 .scroll{overflow-x:auto}.badge{display:inline-block;min-width:44px;text-align:center;padding:3px 10px;border-radius:20px;color:#111;font-weight:700}
 .bar{height:10px;background:linear-gradient(90deg,var(--ac),var(--ac2));border-radius:20px}
+
+body{font-family:Poppins,"Segoe UI",system-ui,sans-serif;background:radial-gradient(circle at 10% 0,#f9a8d42e,transparent 40%),radial-gradient(circle at 95% 15%,#c084fc26,transparent 40%),var(--bg);background-attachment:fixed}
+.card{border-radius:22px}
+#login{margin:9vh auto;max-width:860px;padding:0;display:grid;grid-template-columns:1.1fr 1fr;overflow:hidden;border:0;text-align:left}
+#login::before{display:none}
+.intro{padding:48px 40px;background:linear-gradient(145deg,#be185d,#ec4899 60%,#c084fc);color:#fff}
+.intro h1{margin:18px 0 12px;font-size:32px;line-height:1.2}.intro ul{padding:0;list-style:none;margin:24px 0 0}.intro li{margin:10px 0}.intro li::before{content:"✓  "}
+.fields{padding:48px 36px;align-self:center}.fields input{text-align:left;width:100%}
+.hero{display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:28px 32px;margin-bottom:20px;border-radius:24px;color:#fff;background:linear-gradient(120deg,#be185d,#ec4899 60%,#c084fc);box-shadow:0 16px 40px #db277740}
+.hero h1{margin:0;font-size:26px}.hero p{margin:4px 0 0;opacity:.92}.pill{padding:8px 16px;border-radius:30px;background:#ffffff2b;font-weight:500}
+#kpis .card{position:relative;border:1px solid var(--line);transition:.2s}#kpis .card:hover{transform:translateY(-4px)}
+#kpis .card::after{position:absolute;right:18px;top:22px;font-size:26px;width:52px;height:52px;display:grid;place-items:center;border-radius:16px;background:#f472b622}
+#kpis .card:nth-child(1)::after{content:"📋"}#kpis .card:nth-child(2)::after{content:"🚨"}#kpis .card:nth-child(3)::after{content:"⏳"}#kpis .card:nth-child(4)::after{content:"👩‍⚕️"}
+button.p{background:linear-gradient(120deg,#db2777,#ec4899);color:#fff;box-shadow:0 8px 20px #db277740}
+footer{text-align:center;color:var(--mu);font-size:13px;padding:12px}
+@media(max-width:700px){#login{grid-template-columns:1fr}.intro{padding:28px}}
 </style></head><body><main>
-<form id="login" class="card" style="max-width:340px;margin:60px auto">
-<h2>Access Monitor</h2><p class="mu">Security officer sign in</p>
-<p><input id="u" placeholder="Username" required style="width:100%"></p>
-<p><input id="pw" type="password" placeholder="Password" required style="width:100%"></p>
-<button class="p">Sign in</button> <span id="err"></span></form>
+<form id="login" class="card">
+<div class="intro"><div style="font-size:40px">🌸</div><h1>Patient privacy,<br>protected.</h1>
+<p>Hospital Patient Record Access Monitor</p><ul><li>Every record access is logged</li><li>AI flags suspicious behaviour</li><li>Blockchain exposes tampering</li></ul></div>
+<div class="fields"><h2>Welcome back</h2><p class="mu">Security officer sign in</p>
+<p><input id="u" placeholder="Username" aria-label="Username" required></p>
+<p><input id="pw" type="password" placeholder="Password" aria-label="Password" required></p>
+<button class="p">Sign in</button> <div id="err" class="mu"></div></div></form>
 <div id="app" hidden>
 <header><h2>Hospital Access Monitor</h2>
 <button id="theme">Change theme</button><button id="out">Sign out</button></header>
+<div class="hero"><div><h1>Keeping patient records safe</h1><p>Review suspicious access and check that the evidence is untouched.</p></div><span class="pill">🔒 Security officer view</span></div>
 <div class="grid" id="kpis"></div>
 <div class="card"><h3>🔗 Record integrity</h3><p class="mu">Check that no access log has been secretly edited.</p><p>
 <button class="p" id="verify">Verify against blockchain</button> <button id="anchor">Anchor now</button></p>
@@ -44,7 +66,7 @@ th{color:var(--mu);font-size:13px;font-weight:600}tbody tr:hover td{background:#
 <option value="false_alarm">False alarm</option><option value="all">All</option></select>
 <button id="prev">Prev</button><button id="next">Next</button></header>
 <div class="scroll"><table id="alerts"></table></div></div>
-</div></main>
+</div><footer>Demo project · all patient and staff data is synthetic</footer></main>
 <script>
 const $=id=>document.getElementById(id);let token="",page=0;
 const esc=v=>String(v).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
