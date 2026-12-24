@@ -1,0 +1,82 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Access Monitor</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#30363d;--tx:#e6edf3;--mu:#8b949e;--ac:#2dd4bf}
+.light{--bg:#f6f8fa;--card:#fff;--line:#d0d7de;--tx:#1f2328;--mu:#656d76;--ac:#0f766e}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:1100px;margin:auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:16px}
+.grid .card{margin:0}.big{font-size:28px;color:var(--ac)}.mu{color:var(--mu)}
+button,input,select{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--tx)}
+button{cursor:pointer}button.p{background:var(--ac);color:var(--bg);border:0}
+header{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}header h2{margin:0;flex:1}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.scroll{overflow-x:auto}.badge{padding:2px 8px;border-radius:9px;color:#111;font-weight:700}
+.bar{height:8px;background:var(--ac);border-radius:4px}#msg{min-height:20px}
+</style></head><body><main>
+<form id="login" class="card" style="max-width:340px;margin:60px auto">
+<h2>Access Monitor</h2><p class="mu">Security officer sign in</p>
+<p><input id="u" placeholder="Username" required style="width:100%"></p>
+<p><input id="pw" type="password" placeholder="Password" required style="width:100%"></p>
+<button class="p">Sign in</button> <span id="err"></span></form>
+<div id="app" hidden>
+<header><h2>Hospital Access Monitor</h2>
+<button id="theme">Light / dark</button><button id="out">Sign out</button></header>
+<div class="grid" id="kpis"></div>
+<div class="card"><b>Integrity</b><p>
+<button class="p" id="verify">Verify against blockchain</button> <button id="anchor">Anchor now</button></p>
+<div id="msg" class="mu"></div></div>
+<div class="grid" id="charts"></div>
+<div class="card"><header><h3 style="flex:1;margin:0">Alerts</h3>
+<select id="status"><option value="open">Open</option><option value="confirmed">Confirmed</option>
+<option value="false_alarm">False alarm</option><option value="all">All</option></select>
+<button id="prev">Prev</button><button id="next">Next</button></header>
+<div class="scroll"><table id="alerts"></table></div></div>
+</div></main>
+<script>
+const $=id=>document.getElementById(id);let token="",page=0;
+const esc=v=>String(v).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+async function api(path,opt={}){
+  const r=await fetch(path,{...opt,headers:{Authorization:"Bearer "+token,...(opt.headers||{})}});
+  const body=await r.json().catch(()=>({}));
+  if(r.status===401&&path!=="/login")location.reload();
+  if(!r.ok)throw Error(body.detail||"Request failed ("+r.status+")");return body}
+const fail=e=>$("msg").textContent=e.message;
+async function load(){
+  const s=await api("/stats");
+  $("kpis").innerHTML=[["Access logs",s.access_logs],["Alerts",s.alerts],["Open alerts",s.open_alerts],["Staff",s.staff]]
+   .map(([k,v])=>`<div class="card"><div class="mu">${k}</div><div class="big">${v}</div></div>`).join("");
+  const o=await api("/overview");
+  $("charts").innerHTML=[["Alerts by department",o.departments],["Most flagged staff",o.staff]].map(([t,rows])=>{
+    const max=Math.max(1,...rows.map(r=>r.total));
+    return `<div class="card"><b>${t}</b>`+rows.map(r=>`<p style="margin:10px 0 4px">${esc(r.name)} <span class="mu">${r.total}</span></p><div class="bar" style="width:${100*r.total/max}%"></div>`).join("")+"</div>"}).join("");
+  await loadAlerts()}
+async function loadAlerts(){
+  const rows=await api(`/alerts?status=${$("status").value}&limit=15&offset=${page*15}`);
+  $("prev").disabled=!page;$("next").disabled=rows.length<15;
+  $("alerts").innerHTML="<tr><th>Risk</th><th>Staff / patient</th><th>Why</th><th>Time (UTC)</th><th>Review</th></tr>"+
+  (rows.map(a=>`<tr><td><span class="badge" style="background:${a.risk_score>=80?"#f87171":"#fbbf24"}">${a.risk_score}</span></td>
+  <td>${esc(a.staff)} <span class="mu">(${esc(a.role)})</span><br>→ ${esc(a.patient)}</td><td>${esc(a.reason)}</td>
+  <td>${new Date(a.accessed_at).toLocaleString("en-GB",{timeZone:"UTC"})}</td>
+  <td>${a.status==="open"?`<button data-id="${a.alert_id}" data-s="confirmed">Confirm</button> <button data-id="${a.alert_id}" data-s="false_alarm">False alarm</button>`:esc(a.status)}</td></tr>`).join("")
+  ||'<tr><td colspan="5" class="mu">No alerts here.</td></tr>')}
+$("login").onsubmit=async e=>{e.preventDefault();$("err").textContent="Signing in…";
+  try{const r=await api("/login",{method:"POST",body:new URLSearchParams({username:$("u").value,password:$("pw").value})});
+    if(r.role!=="security_officer")throw Error("Security officers only");
+    token=r.access_token;$("login").hidden=true;$("app").hidden=false;load().catch(fail)}
+  catch(x){$("err").textContent=x.message}};
+$("alerts").onclick=e=>{const d=e.target.dataset;if(!d.id)return;
+  api("/alerts/"+d.id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({status:d.s})}).then(load).catch(fail)};
+$("verify").onclick=async()=>{$("msg").textContent="Checking every log…";
+  try{const r=await api("/integrity/blockchain");
+    $("msg").textContent=r.tampering_detected?"❌ Tampering detected. "+r.problems.join("; ")
+    :!r.blockchain_available?"⚠️ Database chain is fine, but the blockchain was not checked: "+r.blockchain_message
+    :!r.anchors_checked?"⚠️ Nothing anchored yet. Click Anchor now."
+    :`✅ ${r.database_logs_checked} logs match ${r.anchors_checked} anchor(s). Not yet anchored: ${r.logs_not_yet_anchored}`}catch(e){fail(e)}};
+$("anchor").onclick=()=>{$("msg").textContent="Anchoring…";api("/integrity/anchor",{method:"POST"})
+  .then(r=>$("msg").textContent=r.message||`Anchored logs ${r.first_log_id} to ${r.last_log_id}`).catch(fail)};
+$("status").onchange=()=>{page=0;loadAlerts().catch(fail)};
+$("prev").onclick=()=>{page--;loadAlerts().catch(fail)};$("next").onclick=()=>{page++;loadAlerts().catch(fail)};
+$("theme").onclick=()=>document.body.classList.toggle("light");$("out").onclick=()=>location.reload();
+</script></body></html>

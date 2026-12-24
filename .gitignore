@@ -228,4 +228,6 @@ node_modules/
 ml/data/
 *.pdf
 ml/models/
+backend/chain/deployment.json
+backend/chain/tamper_backup.json
 
