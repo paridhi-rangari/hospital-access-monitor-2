@@ -1,19 +1,30 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Access Monitor</title>
 <style>
-:root{--bg:#0d1117;--card:#161b22;--line:#30363d;--tx:#e6edf3;--mu:#8b949e;--ac:#2dd4bf}
-.light{--bg:#f6f8fa;--card:#fff;--line:#d0d7de;--tx:#1f2328;--mu:#656d76;--ac:#0f766e}
-*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
-main{max-width:1100px;margin:auto;padding:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
-.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:16px}
-.grid .card{margin:0}.big{font-size:28px;color:var(--ac)}.mu{color:var(--mu)}
-button,input,select{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--tx)}
-button{cursor:pointer}button.p{background:var(--ac);color:var(--bg);border:0}
-header{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}header h2{margin:0;flex:1}
-table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-.scroll{overflow-x:auto}.badge{padding:2px 8px;border-radius:9px;color:#111;font-weight:700}
-.bar{height:8px;background:var(--ac);border-radius:4px}#msg{min-height:20px}
+:root{--bg:#fff5f9;--card:#fff;--line:#fbd0e1;--tx:#4a1d35;--mu:#9c5b7a;--ac:#db2777;--ac2:#f472b6;--on:#fff;--shadow:0 10px 30px #db277718}
+.light{--bg:#24111c;--card:#341a2a;--line:#5c2e48;--tx:#ffeef6;--mu:#d9a3bd;--ac:#f472b6;--ac2:#fbcfe8;--on:#3b0a22;--shadow:0 10px 30px #0005}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;font:15px/1.5 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:1180px;margin:auto;padding:24px 16px}
+h2,h3{margin:0;letter-spacing:-.01em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px;box-shadow:var(--shadow)}
+#login{max-width:380px;margin:10vh auto;padding:32px;text-align:center;border-top:4px solid var(--ac)}
+#login::before{content:"🌸";display:block;font-size:42px}#login input{text-align:center}#login button{width:100%;margin-bottom:8px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-bottom:18px}
+.grid .card{margin:0}#kpis .card{border-left:4px solid var(--ac)}#kpis .card:nth-child(2){border-left-color:var(--ac2)}
+#kpis .card:nth-child(3){border-left-color:#e11d48}#kpis .card:nth-child(4){border-left-color:#c084fc}
+.big{font-size:34px;font-weight:700;color:var(--ac)}.mu{color:var(--mu)}
+button,input,select{font:inherit;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx)}
+button{cursor:pointer;transition:.15s}button:hover:not(:disabled){border-color:var(--ac);transform:translateY(-1px)}
+button:disabled{opacity:.4;cursor:default}button.p{background:var(--ac);color:var(--on);border:0;font-weight:600}
+:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
+header{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:20px}header h2,header h3{flex:1}
+#app>header h2::before{content:"🌸 "}
+#msg{margin-top:4px;padding:12px 14px;border-radius:10px;border:1px dashed var(--line)}#msg:empty{display:none}
+table{width:100%;border-collapse:collapse}td,th{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mu);font-size:13px;font-weight:600}tbody tr:hover td{background:#f472b614}td button{padding:6px 10px;font-size:13px;margin:0 4px 4px 0}
+.scroll{overflow-x:auto}.badge{display:inline-block;min-width:44px;text-align:center;padding:3px 10px;border-radius:20px;color:#111;font-weight:700}
+.bar{height:10px;background:linear-gradient(90deg,var(--ac),var(--ac2));border-radius:20px}
 </style></head><body><main>
 <form id="login" class="card" style="max-width:340px;margin:60px auto">
 <h2>Access Monitor</h2><p class="mu">Security officer sign in</p>
@@ -22,13 +33,13 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
 <button class="p">Sign in</button> <span id="err"></span></form>
 <div id="app" hidden>
 <header><h2>Hospital Access Monitor</h2>
-<button id="theme">Light / dark</button><button id="out">Sign out</button></header>
+<button id="theme">Change theme</button><button id="out">Sign out</button></header>
 <div class="grid" id="kpis"></div>
-<div class="card"><b>Integrity</b><p>
+<div class="card"><h3>🔗 Record integrity</h3><p class="mu">Check that no access log has been secretly edited.</p><p>
 <button class="p" id="verify">Verify against blockchain</button> <button id="anchor">Anchor now</button></p>
 <div id="msg" class="mu"></div></div>
 <div class="grid" id="charts"></div>
-<div class="card"><header><h3 style="flex:1;margin:0">Alerts</h3>
+<div class="card"><header><h3>🚨 Suspicious access alerts</h3>
 <select id="status"><option value="open">Open</option><option value="confirmed">Confirmed</option>
 <option value="false_alarm">False alarm</option><option value="all">All</option></select>
 <button id="prev">Prev</button><button id="next">Next</button></header>
