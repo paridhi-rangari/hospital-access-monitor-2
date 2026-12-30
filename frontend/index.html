@@ -1,115 +1,16 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Access Monitor</title>
-<style>
-/* premium layer */
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
-
-:root{--bg:#fff5f9;--card:#fff;--line:#fbd0e1;--tx:#4a1d35;--mu:#9c5b7a;--ac:#db2777;--ac2:#f472b6;--on:#fff;--shadow:0 10px 30px #db277718}
-.light{--bg:#24111c;--card:#341a2a;--line:#5c2e48;--tx:#ffeef6;--mu:#d9a3bd;--ac:#f472b6;--ac2:#fbcfe8;--on:#3b0a22;--shadow:0 10px 30px #0005}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;min-height:100vh;font:15px/1.5 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--tx)}
-main{max-width:1180px;margin:auto;padding:24px 16px}
-h2,h3{margin:0;letter-spacing:-.01em}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px;box-shadow:var(--shadow)}
-#login{max-width:380px;margin:10vh auto;padding:32px;text-align:center;border-top:4px solid var(--ac)}
-#login::before{content:"🌸";display:block;font-size:42px}#login input{text-align:center}#login button{width:100%;margin-bottom:8px}
-.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-bottom:18px}
-.grid .card{margin:0}#kpis .card{border-left:4px solid var(--ac)}#kpis .card:nth-child(2){border-left-color:var(--ac2)}
-#kpis .card:nth-child(3){border-left-color:#e11d48}#kpis .card:nth-child(4){border-left-color:#c084fc}
-.big{font-size:34px;font-weight:700;color:var(--ac)}.mu{color:var(--mu)}
-button,input,select{font:inherit;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx)}
-button{cursor:pointer;transition:.15s}button:hover:not(:disabled){border-color:var(--ac);transform:translateY(-1px)}
-button:disabled{opacity:.4;cursor:default}button.p{background:var(--ac);color:var(--on);border:0;font-weight:600}
-:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
-header{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:20px}header h2,header h3{flex:1}
-#app>header h2::before{content:"🌸 "}
-#msg{margin-top:4px;padding:12px 14px;border-radius:10px;border:1px dashed var(--line)}#msg:empty{display:none}
-table{width:100%;border-collapse:collapse}td,th{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{color:var(--mu);font-size:13px;font-weight:600}tbody tr:hover td{background:#f472b614}td button{padding:6px 10px;font-size:13px;margin:0 4px 4px 0}
-.scroll{overflow-x:auto}.badge{display:inline-block;min-width:44px;text-align:center;padding:3px 10px;border-radius:20px;color:#111;font-weight:700}
-.bar{height:10px;background:linear-gradient(90deg,var(--ac),var(--ac2));border-radius:20px}
-
-body{font-family:Poppins,"Segoe UI",system-ui,sans-serif;background:radial-gradient(circle at 10% 0,#f9a8d42e,transparent 40%),radial-gradient(circle at 95% 15%,#c084fc26,transparent 40%),var(--bg);background-attachment:fixed}
-.card{border-radius:22px}
-#login{margin:9vh auto;max-width:860px;padding:0;display:grid;grid-template-columns:1.1fr 1fr;overflow:hidden;border:0;text-align:left}
-#login::before{display:none}
-.intro{padding:48px 40px;background:linear-gradient(145deg,#be185d,#ec4899 60%,#c084fc);color:#fff}
-.intro h1{margin:18px 0 12px;font-size:32px;line-height:1.2}.intro ul{padding:0;list-style:none;margin:24px 0 0}.intro li{margin:10px 0}.intro li::before{content:"✓  "}
-.fields{padding:48px 36px;align-self:center}.fields input{text-align:left;width:100%}
-.hero{display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:28px 32px;margin-bottom:20px;border-radius:24px;color:#fff;background:linear-gradient(120deg,#be185d,#ec4899 60%,#c084fc);box-shadow:0 16px 40px #db277740}
-.hero h1{margin:0;font-size:26px}.hero p{margin:4px 0 0;opacity:.92}.pill{padding:8px 16px;border-radius:30px;background:#ffffff2b;font-weight:500}
-#kpis .card{position:relative;border:1px solid var(--line);transition:.2s}#kpis .card:hover{transform:translateY(-4px)}
-#kpis .card::after{position:absolute;right:18px;top:22px;font-size:26px;width:52px;height:52px;display:grid;place-items:center;border-radius:16px;background:#f472b622}
-#kpis .card:nth-child(1)::after{content:"📋"}#kpis .card:nth-child(2)::after{content:"🚨"}#kpis .card:nth-child(3)::after{content:"⏳"}#kpis .card:nth-child(4)::after{content:"👩‍⚕️"}
-button.p{background:linear-gradient(120deg,#db2777,#ec4899);color:#fff;box-shadow:0 8px 20px #db277740}
-footer{text-align:center;color:var(--mu);font-size:13px;padding:12px}
-@media(max-width:700px){#login{grid-template-columns:1fr}.intro{padding:28px}}
-</style></head><body><main>
-<form id="login" class="card">
-<div class="intro"><div style="font-size:40px">🌸</div><h1>Patient privacy,<br>protected.</h1>
-<p>Hospital Patient Record Access Monitor</p><ul><li>Every record access is logged</li><li>AI flags suspicious behaviour</li><li>Blockchain exposes tampering</li></ul></div>
-<div class="fields"><h2>Welcome back</h2><p class="mu">Security officer sign in</p>
-<p><input id="u" placeholder="Username" aria-label="Username" required></p>
-<p><input id="pw" type="password" placeholder="Password" aria-label="Password" required></p>
-<button class="p">Sign in</button> <div id="err" class="mu"></div></div></form>
-<div id="app" hidden>
-<header><h2>Hospital Access Monitor</h2>
-<button id="theme">Change theme</button><button id="out">Sign out</button></header>
-<div class="hero"><div><h1>Keeping patient records safe</h1><p>Review suspicious access and check that the evidence is untouched.</p></div><span class="pill">🔒 Security officer view</span></div>
-<div class="grid" id="kpis"></div>
-<div class="card"><h3>🔗 Record integrity</h3><p class="mu">Check that no access log has been secretly edited.</p><p>
-<button class="p" id="verify">Verify against blockchain</button> <button id="anchor">Anchor now</button></p>
-<div id="msg" class="mu"></div></div>
-<div class="grid" id="charts"></div>
-<div class="card"><header><h3>🚨 Suspicious access alerts</h3>
-<select id="status"><option value="open">Open</option><option value="confirmed">Confirmed</option>
-<option value="false_alarm">False alarm</option><option value="all">All</option></select>
-<button id="prev">Prev</button><button id="next">Next</button></header>
-<div class="scroll"><table id="alerts"></table></div></div>
-</div><footer>Demo project · all patient and staff data is synthetic</footer></main>
-<script>
-const $=id=>document.getElementById(id);let token="",page=0;
-const esc=v=>String(v).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-async function api(path,opt={}){
-  const r=await fetch(path,{...opt,headers:{Authorization:"Bearer "+token,...(opt.headers||{})}});
-  const body=await r.json().catch(()=>({}));
-  if(r.status===401&&path!=="/login")location.reload();
-  if(!r.ok)throw Error(body.detail||"Request failed ("+r.status+")");return body}
-const fail=e=>$("msg").textContent=e.message;
-async function load(){
-  const s=await api("/stats");
-  $("kpis").innerHTML=[["Access logs",s.access_logs],["Alerts",s.alerts],["Open alerts",s.open_alerts],["Staff",s.staff]]
-   .map(([k,v])=>`<div class="card"><div class="mu">${k}</div><div class="big">${v}</div></div>`).join("");
-  const o=await api("/overview");
-  $("charts").innerHTML=[["Alerts by department",o.departments],["Most flagged staff",o.staff]].map(([t,rows])=>{
-    const max=Math.max(1,...rows.map(r=>r.total));
-    return `<div class="card"><b>${t}</b>`+rows.map(r=>`<p style="margin:10px 0 4px">${esc(r.name)} <span class="mu">${r.total}</span></p><div class="bar" style="width:${100*r.total/max}%"></div>`).join("")+"</div>"}).join("");
-  await loadAlerts()}
-async function loadAlerts(){
-  const rows=await api(`/alerts?status=${$("status").value}&limit=15&offset=${page*15}`);
-  $("prev").disabled=!page;$("next").disabled=rows.length<15;
-  $("alerts").innerHTML="<tr><th>Risk</th><th>Staff / patient</th><th>Why</th><th>Time (UTC)</th><th>Review</th></tr>"+
-  (rows.map(a=>`<tr><td><span class="badge" style="background:${a.risk_score>=80?"#f87171":"#fbbf24"}">${a.risk_score}</span></td>
-  <td>${esc(a.staff)} <span class="mu">(${esc(a.role)})</span><br>→ ${esc(a.patient)}</td><td>${esc(a.reason)}</td>
-  <td>${new Date(a.accessed_at).toLocaleString("en-GB",{timeZone:"UTC"})}</td>
-  <td>${a.status==="open"?`<button data-id="${a.alert_id}" data-s="confirmed">Confirm</button> <button data-id="${a.alert_id}" data-s="false_alarm">False alarm</button>`:esc(a.status)}</td></tr>`).join("")
-  ||'<tr><td colspan="5" class="mu">No alerts here.</td></tr>')}
-$("login").onsubmit=async e=>{e.preventDefault();$("err").textContent="Signing in…";
-  try{const r=await api("/login",{method:"POST",body:new URLSearchParams({username:$("u").value,password:$("pw").value})});
-    if(r.role!=="security_officer")throw Error("Security officers only");
-    token=r.access_token;$("login").hidden=true;$("app").hidden=false;load().catch(fail)}
-  catch(x){$("err").textContent=x.message}};
-$("alerts").onclick=e=>{const d=e.target.dataset;if(!d.id)return;
-  api("/alerts/"+d.id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({status:d.s})}).then(load).catch(fail)};
-$("verify").onclick=async()=>{$("msg").textContent="Checking every log…";
-  try{const r=await api("/integrity/blockchain");
-    $("msg").textContent=r.tampering_detected?"❌ Tampering detected. "+r.problems.join("; ")
-    :!r.blockchain_available?"⚠️ Database chain is fine, but the blockchain was not checked: "+r.blockchain_message
-    :!r.anchors_checked?"⚠️ Nothing anchored yet. Click Anchor now."
-    :`✅ ${r.database_logs_checked} logs match ${r.anchors_checked} anchor(s). Not yet anchored: ${r.logs_not_yet_anchored}`}catch(e){fail(e)}};
-$("anchor").onclick=()=>{$("msg").textContent="Anchoring…";api("/integrity/anchor",{method:"POST"})
-  .then(r=>$("msg").textContent=r.message||`Anchored logs ${r.first_log_id} to ${r.last_log_id}`).catch(fail)};
-$("status").onchange=()=>{page=0;loadAlerts().catch(fail)};
-$("prev").onclick=()=>{page--;loadAlerts().catch(fail)};$("next").onclick=()=>{page++;loadAlerts().catch(fail)};
-$("theme").onclick=()=>document.body.classList.toggle("light");$("out").onclick=()=>location.reload();
-</script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23c62828'/%3E%3C/svg%3E"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Access Monitor</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

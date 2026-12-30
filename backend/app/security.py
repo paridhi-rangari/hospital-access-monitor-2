@@ -1,3 +1,5 @@
+def hash_password(password: str) -> str:
+    return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
 import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path

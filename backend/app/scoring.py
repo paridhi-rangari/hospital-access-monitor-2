@@ -71,3 +71,4 @@ def score_access(log_id):
             (log_id, score, explain(details)),
         )
     return score
+    
